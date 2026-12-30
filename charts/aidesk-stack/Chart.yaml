@@ -1,0 +1,19 @@
+apiVersion: v2
+name: aidesk-stack
+description: AIDesk Mini application stack
+type: application
+version: 0.7.0
+appVersion: "1.0.0"
+dependencies:
+  - name: api
+    version: 0.6.0
+    repository: file://../api
+  - name: mysql
+    version: 0.2.0
+    repository: file://../mysql
+  - name: redis
+    version: 0.2.0
+    repository: file://../redis
+  - name: worker
+    version: 0.2.0
+    repository: file://../worker

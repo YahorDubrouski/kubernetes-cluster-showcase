@@ -1,0 +1,8 @@
+apiVersion: v2
+name: worker
+description: AIDesk Mini Horizon worker
+type: application
+# Chart version. Bump when templates or chart defaults change.
+version: 0.2.0
+# Application version. Matches the Docker image tag.
+appVersion: "1.0.0"

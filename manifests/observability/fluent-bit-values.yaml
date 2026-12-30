@@ -1,0 +1,14 @@
+# Keep only AIDesk container logs. The chart still tails every file on the node.
+# Loki labels keep container/pod identity. The log line itself is the container output.
+config:
+  pipeline:
+    outputs:
+      - name: loki
+        alias: out
+        match: kube.aidesk.*
+        host: loki.observability.svc.cluster.local
+        port: 3100
+        labels: job=fluent-bit, namespace_name=$kubernetes['namespace_name'], pod_name=$kubernetes['pod_name'], container_name=$kubernetes['container_name']
+        remove_keys: kubernetes, stream, time, _p, logtag
+        drop_single_key: raw
+        line_format: json

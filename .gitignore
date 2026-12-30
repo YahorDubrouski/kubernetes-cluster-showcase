@@ -1,0 +1,12 @@
+# Local Helm secrets. Keep the matching *.example.yaml files in git.
+charts/aidesk-stack/values.secret.yaml
+manifests/observability/values.secret.yaml
+
+# Local TLS certificate files. Put the PEM contents into values.secret.yaml.
+certs/
+
+# Packaged subcharts created by helm dependency update.
+charts/aidesk-stack/charts/*.tgz
+
+# Local IDE files.
+.idea/

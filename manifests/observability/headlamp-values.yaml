@@ -1,0 +1,8 @@
+# In-cluster Headlamp talks to the Kubernetes API with its ServiceAccount.
+# Users still sign in with their own token, so UI actions follow that token's RBAC.
+clusterRoleBinding:
+  create: true
+  clusterRoleName: cluster-admin
+
+service:
+  type: ClusterIP

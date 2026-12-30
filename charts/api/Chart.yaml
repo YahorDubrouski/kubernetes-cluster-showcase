@@ -1,0 +1,8 @@
+apiVersion: v2
+name: api
+description: AIDesk Mini API
+type: application
+# Chart version. Bump when templates or chart defaults change.
+version: 0.6.0
+# Application version. Matches the Docker image tag.
+appVersion: "1.0.0"

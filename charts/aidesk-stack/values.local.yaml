@@ -1,0 +1,35 @@
+# Minikube / local defaults.
+api:
+  replicaCount: 1
+  image:
+    pullPolicy: Always
+  env:
+    APP_URL: https://aidesk.local
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 250m
+      memory: 512Mi
+  autoscaling:
+    minReplicas: 1
+    maxReplicas: 3
+
+gateway:
+  hostname: aidesk.local
+
+mysql:
+  persistence:
+    size: 1Gi
+    storageClass: retain
+
+redis:
+  persistence:
+    size: 1Gi
+    storageClass: retain
+
+worker:
+  replicaCount: 1
+  image:
+    pullPolicy: Always

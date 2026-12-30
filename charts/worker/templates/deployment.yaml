@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  labels:
+    {{- include "worker.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "worker.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "worker.labels" . | nindent 8 }}
+      annotations:
+        # Restart worker pods when ConfigMap or Secret content changes.
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+    spec:
+      # Horizon finishes the current job after SIGTERM. Compose uses 60s too.
+      terminationGracePeriodSeconds: 60
+      initContainers:
+        - name: wait-for-migrations
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          envFrom:
+            - configMapRef:
+                name: worker
+            - secretRef:
+                name: worker
+          command:
+            - sh
+            - -c
+            - |
+              until php artisan migrate:status --no-ansi 2>/dev/null | grep -q 'Ran' \
+                && ! php artisan migrate:status --no-ansi 2>/dev/null | grep -q 'Pending'; do
+                echo "Waiting for database migrations..."
+                sleep 2
+              done
+      containers:
+        - name: horizon
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          # Same image as the API. Override CMD so nginx and php-fpm do not start.
+          command: ["php", "artisan", "horizon"]
+          envFrom:
+            - configMapRef:
+                name: worker
+            - secretRef:
+                name: worker
+          {{- with .Values.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          # Horizon is running. Restart the container if this fails.
+          livenessProbe:
+            exec:
+              command: ["php", "artisan", "horizon:status"]
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          readinessProbe:
+            exec:
+              command: ["php", "artisan", "horizon:status"]
+            initialDelaySeconds: 10
+            periodSeconds: 10

@@ -1,0 +1,45 @@
+# Job specs are immutable, so each Helm revision gets a new Job name.
+# MySQL lives in the same release, so this is a normal Job, not a pre-install hook:
+# a pre-install hook would run before the database exists.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: api-migrate-{{ .Release.Revision }}
+  labels:
+    {{- include "api.migrateLabels" . | nindent 4 }}
+spec:
+  backoffLimit: 20
+  ttlSecondsAfterFinished: 600
+  template:
+    metadata:
+      labels:
+        {{- include "api.migrateLabels" . | nindent 8 }}
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: migrate
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          envFrom:
+            - configMapRef:
+                name: api
+            - secretRef:
+                name: api
+          {{- with .Values.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          command:
+            - sh
+            - -c
+            - |
+              i=0
+              until php artisan migrate --force --no-interaction; do
+                i=$((i + 1))
+                if [ "$i" -ge 60 ]; then
+                  echo "Migrations failed."
+                  exit 1
+                fi
+                echo "Waiting for the database before migrating..."
+                sleep 3
+              done

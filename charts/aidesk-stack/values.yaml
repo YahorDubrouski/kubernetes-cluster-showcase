@@ -1,0 +1,26 @@
+api:
+  replicaCount: 1
+  env:
+    DB_DATABASE: aidesk
+    DB_USERNAME: aidesk
+    SESSION_DRIVER: file
+    CACHE_STORE: file
+
+mysql:
+  persistence:
+    size: 1Gi
+    storageClass: retain
+  auth:
+    database: aidesk
+    username: aidesk
+
+redis:
+  persistence:
+    size: 1Gi
+    storageClass: retain
+
+worker:
+  replicaCount: 1
+
+gateway:
+  className: envoy-gateway

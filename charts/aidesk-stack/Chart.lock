@@ -1,0 +1,15 @@
+dependencies:
+- name: api
+  repository: file://../api
+  version: 0.6.0
+- name: mysql
+  repository: file://../mysql
+  version: 0.2.0
+- name: redis
+  repository: file://../redis
+  version: 0.2.0
+- name: worker
+  repository: file://../worker
+  version: 0.2.0
+digest: sha256:b4e807a54543743536003f5f50b8ec96121fab4c3747a5001371f81e2679b2f8
+generated: "2026-12-29T23:44:03.101003409+01:00"
